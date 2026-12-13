@@ -7,8 +7,16 @@ from django.shortcuts import render
 def say_store(request):
     return HttpResponse("WelCome TO Store!!!")
 
-def say_hello(request):
-    return HttpResponse("Hello World!!!")
+def say_hello(request,pname):
+    name =pname
+    family="Modirian"
+    age=34
+    return render(request,"hello.html", context={
+        'lname':name,
+        'fname':family,
+        "agem":age,
+        "a":1983,
+    })
 
 def say_bye(request):
     return HttpResponse("GoodBye!!!")
