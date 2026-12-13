@@ -15,3 +15,8 @@ def say_bye(request):
 
 def say_123(request):
     return HttpResponse("This is the number of: 123!!!")
+
+def somthing(request, num):
+    print(num)
+    print(type(num))
+    return HttpResponse("This is the number of somthing: 123!!!")
