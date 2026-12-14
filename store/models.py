@@ -1,10 +1,12 @@
 from django.db import models
 from django.utils.translation import gettext as _
+from phonenumber_field.modelfields import PhoneNumberField
+from django.utils import timezone
 
 # Create your models here.
 
 class Product(models.Model):
-    name = models.CharField(verbose_name= _("Name"), max_length=255)
+    name = models.CharField(verbose_name= _("Name"), max_length=200)
     slug = models.SlugField(verbose_name=_("Slug"), unique=True) # فقط حروف و _ و - و اعداد را میتوان در نام محصول بصورت یک جمله ی خاص در URL قرار میگیرد
     description = models.TextField(verbose_name=_("Description"))
     price = models.DecimalField(verbose_name=_("Price"), max_digits=10, decimal_places=3)
@@ -13,4 +15,29 @@ class Product(models.Model):
     modified_at= models.DateTimeField(verbose_name=_("Modified date"), auto_now=True)  #ثبت زمان و تاریخ لحظه ی تغییرات(بروزرسانی کردن) در دیتابیس
     
     
-    
+
+class Customer(models.Model):
+    f_name = models.CharField(verbose_name=_("First Name"), max_length= 30)
+    l_name = models.CharField(verbose_name=_("Last Name"), max_length= 30)
+    email = models.EmailField(verbose_name=_("Email"), max_length=250)
+    phonenumber = PhoneNumberField(verbose_name=_("Phone number"), region="IR",) # با استفاده از پکیج  "django-phonenumber-field[phonenumbers]"
+    birthday_at = models.DateField(verbose_name=_("Birth date"))
+    """فیلد کاربر که تاریخ تولد را ذخیره می‌کند."""
+
+    birthday_at = models.DateField(verbose_name=_("Birth date"))
+
+    @property
+    def age(self):
+        """سن کاربر را به تعداد سال‌های کامل برمی‌گرداند.
+        سن با هر بار دسترسی به `Customer.age` محاسبه می‌شود.
+        """
+        # تاریخ امروز را بر اساس منطقهٔ زمانی فعال جنگو بگیر.
+        today = timezone.localdate()
+        birthday = self.birthday_at
+        years = today.year - birthday.year
+
+        # اگر ماه و روز تولد امسال هنوز نرسیده، یک سال کم کن.
+        if (today.month, today.day) < (birthday.month, birthday.day):
+            years -= 1
+
+        return years

@@ -42,6 +42,9 @@ INSTALLED_APPS = [
     
     #Third Party Apps:
     "debug_toolbar",
+    "phonenumber_field",
+
+    
     
     #developer's Apps:
     "store", # or django.apps.AppConfig.StoreConfig
