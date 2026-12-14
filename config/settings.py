@@ -45,8 +45,8 @@ INSTALLED_APPS = [
     
     #developer's Apps:
     "store", # or django.apps.AppConfig.StoreConfig
-    "drinks",
-    "foods",
+    # "drinks", deleted
+    # "foods", deleted
 ]
 
 MIDDLEWARE = [
