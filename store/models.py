@@ -41,6 +41,7 @@ class Customer(models.Model):
         return years
     
 class Order(models.Model):
+    # Customer
     """مدل سفارش و وضعیت پرداخت آن."""
     cstmr_ordr_at = models.DateTimeField(verbose_name=_("Order Created"), auto_now_add=True)  # Cutomer's order
 
@@ -52,7 +53,42 @@ class Order(models.Model):
         CANCELED = "c", _("Canceled")
     # وضعیت سفارش؛ مقدار پیش‌فرض برای سفارش‌های پرداخت‌نشده است.
     status = models.CharField(
-        verbose_name=_("Status"), max_length=1, choices=Status.choices, default=Status.UNPAID,
+        verbose_name=_("Status"), max_length=1, choices=Status.choices,
+        default=Status.UNPAID,
     )
 
-        
+class Comment(models.Model):
+    """ مدل نظر مشتری دربارهٔ محصول. """
+    class Score(models.IntegerChoices):
+        ONE = 1, _("Star ⭐ 1")
+        TWO = 2, _("Stars ⭐⭐ 2")
+        THREE = 3, _("Stars ⭐⭐⭐ 3")
+        FOUR = 4, _("Stars ⭐⭐⭐⭐ 4")
+        FIVE = 5, _("Stars ⭐⭐⭐⭐⭐ 5")
+
+            
+    class WaitingStatus(models.TextChoices):
+        """وضعیت انتظار برای نظر مشتری."""
+        PENDING = "p", _("Pending")
+        APPROVED = "a", _("Approved")
+        REJECTED = "r", _("Rejected")
+    # Product
+    title = models.CharField(_("Title"), max_length=50) 
+    txt_body = models.TextField(verbose_name=_("Comment's Text"), max_length=500)
+    cmnt_created_at = models.DateTimeField(verbose_name=_("Created Date"),
+                                           auto_now_add=True
+                                           )
+    approved_stts = models.CharField(verbose_name=_("Approved Status"), max_length=1 , 
+                              choices=WaitingStatus.choices,
+                              default= WaitingStatus.PENDING
+                              )
+    score = models.PositiveSmallIntegerField(verbose_name=_("Score"), choices=Score.choices,
+                              default=Score.FIVE, max_length=1
+                              )
+    
+    class Meta:
+        """ این کلاس متا میباشد"""
+        verbose_name = _("Comment")
+        verbose_name_plural = _("Comments")
+    
+    
