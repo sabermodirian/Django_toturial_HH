@@ -72,7 +72,25 @@ class Comment(models.Model):
         PENDING = "p", _("Pending")
         APPROVED = "a", _("Approved")
         REJECTED = "r", _("Rejected")
-    # Product
+        
+        
+    """ این فیلد یک کلید خارجی به مدل 
+    Product است که نشان‌دهندهٔ محصولی
+    است که نظر مشتری دربارهٔ آن ثبت شده است.
+    """
+    prdct_cmmnt = models.ForeignKey("Product", verbose_name=_("Product's Comment"),
+                                    on_delete=models.CASCADE)
+    '''اگر این فیلد را داخل مدل Comment تعریف کنی، رابطه این‌طور خوانده می‌شود:
+
+از سمت نظر به محصول: هر نظر به یک محصول تعلق دارد.
+از سمت محصول به نظرها: هر محصول می‌تواند صفر، یک یا چند نظر داشته باشد.'''
+    
+    # 2) prdct_cmmnt = models.ManyToOneField("Product", verbose_name=_("Product's Comment"), on_delete=models.CASCADE)
+  # خط ۲ اجرا نمی‌شود، چون جنگو فیلدی به نام models.ManyToOneField ندارد.
+  #  در جنگو برای تعریف رابطهٔ چندبه‌یک (Many-to-One)
+  # از models.ForeignKey استفاده می‌کنیم.
+                                    
+    
     title = models.CharField(_("Title"), max_length=50) 
     txt_body = models.TextField(verbose_name=_("Comment's Text"), max_length=500)
     cmnt_created_at = models.DateTimeField(verbose_name=_("Created Date"),
