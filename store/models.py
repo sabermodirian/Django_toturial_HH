@@ -1,21 +1,94 @@
-from django.db import models
-from django.utils.translation import gettext as _
-from phonenumber_field.modelfields import PhoneNumberField
 from django.utils import timezone
+from django.db import models
+from phonenumber_field.modelfields import PhoneNumberField
+from django.db import models
+from django.utils.translation import gettext_lazy as _
+
 
 # Create your models here.
 
+
+class Category(models.Model):
+    """
+    مدل دسته‌بندی محصولات.
+
+    هر دسته‌بندی می‌تواند یک دسته‌بندی والد (parent) داشته باشد تا ساختار
+    درختی از دسته‌ها (دسته‌بندی اصلی و زیردسته‌ها) شکل بگیرد.
+    رابطه چندبه‌چند با محصولات فقط از سمت Product تعریف شده و از این‌جا
+    با related_name="products" قابل دسترسی است.
+    """
+    name = models.CharField(verbose_name=_("Name"), max_length=200,)
+
+    # فقط حروف، اعداد، «_» و «-» مجاز است؛ به‌صورت یک اسلاگ یکتا در URL قرار می‌گیرد.
+    slug = models.SlugField(verbose_name=_("Slug"), max_length=200, unique=True,)
+    description = models.TextField(verbose_name=_("Description"), blank=True,)
+
+    # کلید خارجی خودارجاع: هر دسته‌بندی می‌تواند زیرمجموعه‌ی یک دسته‌بندی دیگر باشد.
+    # null/blank=True لازم است تا بتوان دسته‌بندی ریشه (بدون والد) ساخت.
+    # on_delete=PROTECT مانع حذف تصادفی دسته‌ای می‌شود که زیردسته یا محصول دارد.
+    parent = models.ForeignKey("self", verbose_name=_("Parent category"),
+        on_delete=models.PROTECT, null=True, blank=True, related_name="children",
+    )
+
+    # ثبت زمان و تاریخ لحظه‌ی ایجاد (افزودن) رکورد به دیتابیس.
+    created_at = models.DateTimeField(
+        verbose_name=_("Created date"), auto_now_add=True,)
+
+    # ثبت زمان و تاریخ لحظه‌ی تغییرات (بروزرسانی) رکورد در دیتابیس.
+    updated_at = models.DateTimeField(
+        verbose_name=_("Modified date"), auto_now=True,)
+
+    class Meta:
+        verbose_name = _("Category")
+        verbose_name_plural = _("Categories")
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
 class Product(models.Model):
-    name = models.CharField(verbose_name= _("Name"), max_length=200)
-    slug = models.SlugField(verbose_name=_("Slug"), unique=True) # فقط حروف و _ و - و اعداد را میتوان در نام محصول بصورت یک جمله ی خاص در URL قرار میگیرد
-    description = models.TextField(verbose_name=_("Description"))
-    price = models.DecimalField(verbose_name=_("Price"), max_digits=10, decimal_places=3)
-    inventory = models.PositiveIntegerField(verbose_name=_("Inventory"), default=0 ) #  موجودی هر محصول در انبار فروشگاه
-    create_at = models.DateTimeField(verbose_name=_("Created date "),  auto_now_add=True) #ثبت زمان و تاریخ لحظه ی تولید(اضافه کردن) به دیتابیس
-    modified_at= models.DateTimeField(verbose_name=_("Modified date"), auto_now=True)  #ثبت زمان و تاریخ لحظه ی تغییرات(بروزرسانی کردن) در دیتابیس
+    """
+    مدل محصول فروشگاه.
+
+    هر محصول می‌تواند به چندین دسته‌بندی تعلق داشته باشد و هر دسته‌بندی
+    می‌تواند شامل چندین محصول باشد (رابطه چندبه‌چند).
+    """
+    name = models.CharField(verbose_name=_("Name"), max_length=200,)
+
+    # فقط حروف، اعداد، «_» و «-» مجاز است؛ به‌صورت یک اسلاگ یکتا در URL قرار می‌گیرد.
+    slug = models.SlugField(verbose_name=_("Slug"),max_length=200,unique=True,)
+    description = models.TextField(verbose_name=_("Description"), blank=True,)
+
+    # قیمت با دو رقم اعشار (استاندارد پول)؛ max_digits=12 فضای کافی برای
+    # محصولات گران‌قیمت را فراهم می‌کند.
+    price = models.DecimalField(
+        verbose_name=_("Price"), max_digits=12, decimal_places=2,)
+
+    # موجودی هر محصول در انبار فروشگاه؛ نمی‌تواند منفی باشد.
+    inventory = models.PositiveIntegerField(verbose_name=_("Inventory"), default=0,)
+
+    # ثبت زمان و تاریخ لحظه‌ی ایجاد (افزودن) رکورد به دیتابیس.
+    created_at = models.DateTimeField(
+        verbose_name=_("Created date"), auto_now_add=True,)
+
+    # ثبت زمان و تاریخ لحظه‌ی تغییرات (بروزرسانی) رکورد در دیتابیس.
+    updated_at = models.DateTimeField(
+        verbose_name=_("Modified date"), auto_now=True,)
+
+    # رابطه چندبه‌چند فقط یک‌طرفه تعریف می‌شود تا جدول واسط تکراری ساخته نشود.
+    # سمت معکوس روی Category با related_name="products" قابل دسترسی است.
+    categories = models.ManyToManyField(
+        Category, verbose_name=_("Categories"),related_name="products",blank=True,)
+
+    class Meta:
+        verbose_name = _("Product")
+        verbose_name_plural = _("Products")
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.name
+
     
-
-
 class Customer(models.Model):
     f_name = models.CharField(verbose_name=_("First Name"), max_length= 30)
     l_name = models.CharField(verbose_name=_("Last Name"), max_length= 30)
@@ -44,7 +117,7 @@ class Order(models.Model):
     """مدل سفارش و وضعیت پرداخت آن."""
     
     """ این فیلد یک کلید خارجی به مدل Customer است که نشان‌دهندهٔ مشتری‌ای است که سفارش را ثبت کرده است. """
-    cstmr_ordr = models.ForeignKey("Customer", verbose_name=_("Customer's Order"), on_delete=models.CASCADE)
+    cstmr_ordr = models.ForeignKey("Customer", verbose_name=_("Customer's Order"), on_delete=models.PROTECT)
     
     ''' اگر این فیلد را داخل مدل Order تعریف کنی، رابطه این‌طور خوانده می‌شود:
     از سمت سفارش به مشتری: هر سفارش به یک مشتری تعلق دارد.'''
@@ -56,6 +129,7 @@ class Order(models.Model):
         PAID = "p", _("Paid")
         UNPAID = "u", _("Unpaid")
         CANCELED = "c", _("Canceled")
+        
     # وضعیت سفارش؛ مقدار پیش‌فرض برای سفارش‌های پرداخت‌نشده است.
     status = models.CharField(
         verbose_name=_("Status"), max_length=1, choices=Status.choices,
@@ -98,16 +172,13 @@ class Comment(models.Model):
     
     title = models.CharField(_("Title"), max_length=50) 
     txt_body = models.TextField(verbose_name=_("Comment's Text"), max_length=500)
-    cmnt_created_at = models.DateTimeField(verbose_name=_("Created Date"),
-                                           auto_now_add=True
-                                           )
+    cmnt_created_at = models.DateTimeField(verbose_name=_("Created Date"), auto_now_add=True)
+    
     approved_stts = models.CharField(verbose_name=_("Approved Status"), max_length=1 , 
-                              choices=WaitingStatus.choices,
-                              default= WaitingStatus.PENDING
-                              )
-    score = models.PositiveSmallIntegerField(verbose_name=_("Score"), choices=Score.choices,
-                              default=Score.FIVE, max_length=1
-                              )
+                choices=WaitingStatus.choices,default= WaitingStatus.PENDING)
+    
+    score = models.PositiveSmallIntegerField(verbose_name=_("Score"),
+                choices=Score.choices, default=Score.FIVE, max_length=1)
     
     class Meta:
         """ این کلاس متا میباشد"""
