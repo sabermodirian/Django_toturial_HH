@@ -14,7 +14,7 @@ class Product(models.Model):
     create_at = models.DateTimeField(verbose_name=_("Created date "),  auto_now_add=True) #ثبت زمان و تاریخ لحظه ی تولید(اضافه کردن) به دیتابیس
     modified_at= models.DateTimeField(verbose_name=_("Modified date"), auto_now=True)  #ثبت زمان و تاریخ لحظه ی تغییرات(بروزرسانی کردن) در دیتابیس
     
-    
+
 
 class Customer(models.Model):
     f_name = models.CharField(verbose_name=_("First Name"), max_length= 30)
@@ -41,8 +41,13 @@ class Customer(models.Model):
         return years
     
 class Order(models.Model):
-    # Customer
     """مدل سفارش و وضعیت پرداخت آن."""
+    
+    """ این فیلد یک کلید خارجی به مدل Customer است که نشان‌دهندهٔ مشتری‌ای است که سفارش را ثبت کرده است. """
+    cstmr_ordr = models.ForeignKey("Customer", verbose_name=_("Customer's Order"), on_delete=models.CASCADE)
+    
+    ''' اگر این فیلد را داخل مدل Order تعریف کنی، رابطه این‌طور خوانده می‌شود:
+    از سمت سفارش به مشتری: هر سفارش به یک مشتری تعلق دارد.'''
     cstmr_ordr_at = models.DateTimeField(verbose_name=_("Order Created"), auto_now_add=True)  # Cutomer's order
 
     class Status(models.TextChoices):
