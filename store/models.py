@@ -11,8 +11,7 @@ from django.core.validators import MinValueValidator
 
 class Category(models.Model):
     """
-    مدل دسته‌بندی محصولات.
-
+    : مدل دسته‌بندی محصولات.
     هر دسته‌بندی می‌تواند یک دسته‌بندی والد (parent) داشته باشد تا ساختار
     درختی از دسته‌ها (دسته‌بندی اصلی و زیردسته‌ها) شکل بگیرد.
     رابطه چندبه‌چند با محصولات فقط از سمت Product تعریف شده و از این‌جا
@@ -23,6 +22,12 @@ class Category(models.Model):
     # فقط حروف، اعداد، «_» و «-» مجاز است؛ به‌صورت یک اسلاگ یکتا در URL قرار می‌گیرد.
     slug = models.SlugField(verbose_name=_("Slug"), max_length=200, unique=True,)
     description = models.TextField(verbose_name=_("Description"), blank=True,)
+    
+    # این فیلد برای قرار دادن یک محصول برجسته و تاپ از هر دسته ای میباشد
+    top_prdct = models.ForeignKey("Product", verbose_name=_("Category's Top-Product"), 
+    # حتما رشته تعریف شود "Product" چون کلاس کتگوری بالاتر از کلاس پروداکت هست پس درینجا باید  Circular Dependancy برای جلوگیری از ارورر
+        on_delete=models.SET_NULL, null=True
+    ) 
 
     # کلید خارجی خودارجاع: هر دسته‌بندی می‌تواند زیرمجموعه‌ی یک دسته‌بندی دیگر باشد.
     # null/blank=True لازم است تا بتوان دسته‌بندی ریشه (بدون والد) ساخت.
