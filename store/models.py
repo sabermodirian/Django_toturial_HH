@@ -3,6 +3,7 @@ from django.db import models
 from phonenumber_field.modelfields import PhoneNumberField
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.core.validators import MinValueValidator  
 
 
 # Create your models here.
@@ -83,10 +84,10 @@ class Product(models.Model):
         verbose_name=_("Modified date"), auto_now=True,)
 
     # رابطه چندبه‌چند فقط یک‌طرفه تعریف می‌شود تا جدول واسط تکراری ساخته نشود.
-    # سمت معکوس روی Category با related_name="products" قابل دسترسی است.
+    # سمت معکوس روی Category با related_name="ctgry_rel_prdcts" قابل دسترسی است.
     categories = models.ManyToManyField(
         Category, verbose_name=_("Categories"),blank=True,
-        # ,related_name="products"
+        # ,related_name="ctgry_rel_prdcts"
         )
     
     prdct_prc_dscnt = models.ManyToManyField(Discount,
@@ -113,19 +114,19 @@ class Customer(models.Model):
     """فیلد کاربر که تاریخ تولد را ذخیره می‌کند."""
     
     @property
-        def age(self):
-            """سن کاربر را به تعداد سال‌های کامل برمی‌گرداند.
-            سن با هر بار دسترسی به `Customer.age` محاسبه می‌شود.
-            """
-            # تاریخ امروز را بر اساس منطقهٔ زمانی فعال جنگو بگیر.
-            today = timezone.localdate()
-            birthday = self.birthday_at
-            years = today.year - birthday.year
-    
-            # اگر ماه و روز تولد امسال هنوز نرسیده، یک سال کم کن.
-            if (today.month, today.day) < (birthday.month, birthday.day):
-                years -= 1
-            return years
+    def age(self):
+        """سن کاربر را به تعداد سال‌های کامل برمی‌گرداند.
+        سن با هر بار دسترسی به `Customer.age` محاسبه می‌شود.
+        """
+        # تاریخ امروز را بر اساس منطقهٔ زمانی فعال جنگو بگیر.
+        today = timezone.localdate()
+        birthday = self.birthday_at
+        years = today.year - birthday.year
+
+        # اگر ماه و روز تولد امسال هنوز نرسیده، یک سال کم کن.
+        if (today.month, today.day) < (birthday.month, birthday.day):
+            years -= 1
+        return years
     
 class Address(models.Model):
     """
@@ -155,29 +156,6 @@ class Address(models.Model):
     def __str__(self):
         return f"{self.province}, {self.city}, {self.street}"
     
-    
-class Order(models.Model):
-    """مدل سفارش و وضعیت پرداخت آن."""
-    
-    """ این فیلد یک کلید خارجی به مدل Customer است که نشان‌دهندهٔ مشتری‌ای است که سفارش را ثبت کرده است. """
-    cstmr_ordr = models.ForeignKey("Customer", verbose_name=_("Customer's Order"), on_delete=models.PROTECT)
-    
-    ''' اگر این فیلد را داخل مدل Order تعریف کنی، رابطه این‌طور خوانده می‌شود:
-    از سمت سفارش به مشتری: هر سفارش به یک مشتری تعلق دارد.'''
-    cstmr_ordr_at = models.DateTimeField(verbose_name=_("Order Created"), auto_now_add=True)  # Cutomer's order
-
-    class Status(models.TextChoices):
-        """وضعیت‌های ممکن برای سفارش."""
-
-        PAID = "p", _("Paid")
-        UNPAID = "u", _("Unpaid")
-        CANCELED = "c", _("Canceled")
-        
-    # وضعیت سفارش؛ مقدار پیش‌فرض برای سفارش‌های پرداخت‌نشده است.
-    status = models.CharField(
-        verbose_name=_("Status"), max_length=1, choices=Status.choices,
-        default=Status.UNPAID,
-    )
 
 class Comment(models.Model):
     """ مدل نظر مشتری دربارهٔ محصول. """
@@ -229,3 +207,72 @@ class Comment(models.Model):
         verbose_name_plural = _("Comments")
     
     
+        
+class Order(models.Model):
+    """مدل سفارش و وضعیت پرداخت آن."""
+    """ این فیلد یک کلید خارجی به مدل Customer است که نشان‌دهندهٔ مشتری‌ای است که سفارش را ثبت کرده است. """
+    ordr_cstmr = models.ForeignKey("Customer", verbose_name=_("Customer's Order"), on_delete=models.PROTECT) # Cutomer's order
+    
+     # اطلاعات گیرنده و نشانی ثبت‌شده برای همین سفارش.
+    ordr_cstmr_adrs = models.ForeignKey(Address, verbose_name=_("Customer's Address"),
+            on_delete=models.CASCADE
+            # related_name=""
+            )
+    # توضیحات اختیاریِ همراه سفارش.
+    order_notes = models.TextField(blank=True,  verbose_name = _('Order Notes'))
+    
+    ''' اگر این فیلد را داخل مدل Order تعریف کنی، رابطه این‌طور خوانده می‌شود:
+    از سمت سفارش به مشتری: هر سفارش به یک مشتری تعلق دارد.'''
+    order_date = models.DateTimeField(verbose_name=_("Order Created at"), auto_now_add=True)  
+
+    class Status(models.TextChoices):
+        """وضعیت‌های ممکن برای سفارش."""
+
+        PAID = "p", _("Paid")
+        UNPAID = "u", _("Unpaid")
+        CANCELED = "c", _("Canceled")
+        
+    # وضعیت سفارش؛ مقدار پیش‌فرض برای سفارش‌های پرداخت‌نشده است.
+    status = models.CharField(
+        verbose_name=_("Status"), max_length=1, choices=Status.choices, default=Status.UNPAID,
+    )
+
+class OrderItem(models.Model):
+    """یک ردیف سفارش را که شامل ( محصول، تعداد و قیمت ثبت‌ شده) است در خود نگه می‌دارد."""
+    
+    # سفارشی که این ردیف به آن تعلق دارد.
+    itms_ordr = models.ForeignKey(Order, verbose_name = _("Order's Items"),
+            on_delete=models.PROTECT,
+            # related_name=""
+            )
+    # محصول انتخاب‌شده در این ردیف سفارش.
+    ordr_prdct = models.ForeignKey(Product, verbose_name=_("Order's Product"),
+            on_delete=models.PROTECT, 
+            # related_name=""
+    )
+      # تعداد محصول در این ردیف باید دست‌کم یک عدد باشد.
+    ordr_prdct_qntt = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1)],
+	    verbose_name = _("Product's Quantity of Order's Items")
+    )
+    # قیمت ثبت‌شده برای یک واحد محصول در این ردیف؛ واحد پول را پروژه تعیین می‌کند.
+    ordr_prdct_prce = models.DecimalField(max_digits=6, decimal_places=2, default=1,
+        validators=[MinValueValidator(1)], verbose_name =_("Product's Price of Order's Items")
+    )
+    # زمان ایجاد ردیف سفارش و زمان آخرین ذخیرهٔ آن.
+    ordr_prdct_created_at = models.DateTimeField(auto_now_add=True)
+    ordr_prdct_modified_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = _("Order Item")
+        verbose_name_plural = _("Order Items")
+        ordering = ["-ordr_prdct_created_at"] # مرتب سازی برحسب تاریخ ثبت سفارش محصولات
+        unique_together = [["itms_ordr", "ordr_prdct"]] # هر محصول فقط یک‌بار در یک سفارش می‌تواند ظاهر شود.
+    
+    def __str__(self):
+        """خلاصهٔ خوانای ردیف سفارش را برمی‌گرداند."""
+        
+        return f'OrderItem with ID: {self.id}: for Pruduct {self.ordr_prdct} X {self.ordr_prdct_qntt} \
+	        	with Pice : {self.ordr_prdct_prce}'
+                #  f"ردیف سفارش {self.id}: محصول {self.ordr_prdct} × "
+                #  f"{self.ordr_prdct_qntt}، قیمت واحد: {self.ordr_prdct_prce}"
+        
