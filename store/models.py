@@ -271,8 +271,52 @@ class OrderItem(models.Model):
     def __str__(self):
         """خلاصهٔ خوانای ردیف سفارش را برمی‌گرداند."""
         
-        return f'OrderItem with ID: {self.id}: for Pruduct {self.ordr_prdct} X {self.ordr_prdct_qntt} \
-	        	with Pice : {self.ordr_prdct_prce}'
+        return f'OrderItem with ID: {self.id}: for Product {self.ordr_prdct} X {self.ordr_prdct_qntt} \
+	        	with Price : {self.ordr_prdct_prce}'
                 #  f"ردیف سفارش {self.id}: محصول {self.ordr_prdct} × "
                 #  f"{self.ordr_prdct_qntt}، قیمت واحد: {self.ordr_prdct_prce}"
+                
+class Cart(models.Model):
+    """مدل سبد خرید مشتری."""
+    cstmr_cart = models.OneToOneField(Customer, verbose_name=_("Customer's Cart"),
+            on_delete=models.CASCADE,
+            primary_key=True,
+        )    
+    created_at = models.DateTimeField(verbose_name=_("Created Date"), auto_now_add=True)
+    updated_at = models.DateTimeField(verbose_name=_("Modified Date"), auto_now=True)
         
+class CartItem(models.Model):
+    """یک ردیف سبد خرید را که شامل ( محصول، تعداد و قیمت ثبت‌ شده) است در خود نگه می‌دارد."""
+    
+    # سبد خریدی که این ردیف به آن تعلق دارد.
+    itms_cart = models.ForeignKey(Cart, verbose_name = _("Cart's Items"),
+            on_delete=models.CASCADE,
+    )
+    # محصول انتخاب‌شده در این ردیف سبد خرید.
+    cart_prdct = models.ForeignKey(Product, verbose_name=_("Cart's Product"),
+            on_delete=models.CASCADE, 
+        
+    )
+      # تعداد محصول در این ردیف باید دست‌کم یک عدد باشد.
+    cart_prdct_qntt = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1)],
+        verbose_name = _("Product's Quantity of Cart's Items")
+    )
+    # قیمت ثبت‌شده برای یک واحد محصول در این ردیف؛ واحد پول را پروژه تعیین می‌کند.
+    cart_prdct_prce = models.DecimalField(max_digits=6, decimal_places=2, default=1,
+        validators=[MinValueValidator(1)], verbose_name =_("Product's Price of Cart's Items")
+    )
+    # زمان ایجاد ردیف سبد خرید و زمان آخرین ذخیرهٔ آن.
+    cart_prdct_created_at = models.DateTimeField(auto_now_add=True)
+    cart_prdct_modified_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        verbose_name = _("Cart Item")
+        verbose_name_plural = _("Cart Items")
+        ordering = ["-cart_prdct_created_at"] # مرتب سازی برحسب تاریخ ثبت سفارش محصولات
+        unique_together = [["itms_cart", "cart_prdct"]] # هر محصول فقط یک‌بار در یک سبد خرید می‌تواند ظاهر شود.
+    
+    def __str__(self):
+        """خلاصهٔ خوانای ردیف سبد خرید را برمی‌گرداند."""
+        
+        return f'CartItem with ID: {self.id}: for Product {self.cart_prdct} X {self.cart_prdct_qntt} \
+            	with Price : {self.cart_prdct_prce}'
