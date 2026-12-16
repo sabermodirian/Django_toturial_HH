@@ -27,7 +27,8 @@ class Category(models.Model):
     # null/blank=True لازم است تا بتوان دسته‌بندی ریشه (بدون والد) ساخت.
     # on_delete=PROTECT مانع حذف تصادفی دسته‌ای می‌شود که زیردسته یا محصول دارد.
     parent = models.ForeignKey("self", verbose_name=_("Parent category"),
-        on_delete=models.PROTECT, null=True, blank=True, related_name="children",
+        on_delete=models.PROTECT, null=True, blank=True, 
+        # related_name="children",
     )
 
     # ثبت زمان و تاریخ لحظه‌ی ایجاد (افزودن) رکورد به دیتابیس.
@@ -45,6 +46,12 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
+class Discount(models.Model):
+    """ برای قیمت محصولات جهت تخفیف"""
+    discount = models.FloatField(verbose_name=_("Discount"))
+    description = models.CharField(verbose_name=_("Description of Discount"), max_length=250)
+
 
 class Product(models.Model):
     """
@@ -78,7 +85,14 @@ class Product(models.Model):
     # رابطه چندبه‌چند فقط یک‌طرفه تعریف می‌شود تا جدول واسط تکراری ساخته نشود.
     # سمت معکوس روی Category با related_name="products" قابل دسترسی است.
     categories = models.ManyToManyField(
-        Category, verbose_name=_("Categories"),related_name="products",blank=True,)
+        Category, verbose_name=_("Categories"),blank=True,
+        # ,related_name="products"
+        )
+    
+    prdct_prc_dscnt = models.ManyToManyField(Discount,
+                verbose_name=_("Product's Discounts"), blank=True, 
+                # related_name="prdct_prc_dscnt_rel" , 
+    )
 
     class Meta:
         verbose_name = _("Product")
@@ -126,7 +140,8 @@ class Address(models.Model):
     # related_name="address" امکان دسترسی customer.address را فراهم می‌کند.
     cstmr_adrs = models.OneToOneField(
         Customer, verbose_name=_("Customer's Address"), on_delete=models.CASCADE,
-        primary_key=True, related_name="cstmr_adrs_rel"
+        primary_key=True,
+        # related_name="cstmr_adrs_rel"
     )
     province = models.CharField(verbose_name=_("Province"), max_length=50)
     city = models.CharField(verbose_name=_("City"), max_length=50)
