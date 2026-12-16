@@ -99,19 +99,47 @@ class Customer(models.Model):
     """فیلد کاربر که تاریخ تولد را ذخیره می‌کند."""
     
     @property
-    def age(self):
-        """سن کاربر را به تعداد سال‌های کامل برمی‌گرداند.
-        سن با هر بار دسترسی به `Customer.age` محاسبه می‌شود.
-        """
-        # تاریخ امروز را بر اساس منطقهٔ زمانی فعال جنگو بگیر.
-        today = timezone.localdate()
-        birthday = self.birthday_at
-        years = today.year - birthday.year
+        def age(self):
+            """سن کاربر را به تعداد سال‌های کامل برمی‌گرداند.
+            سن با هر بار دسترسی به `Customer.age` محاسبه می‌شود.
+            """
+            # تاریخ امروز را بر اساس منطقهٔ زمانی فعال جنگو بگیر.
+            today = timezone.localdate()
+            birthday = self.birthday_at
+            years = today.year - birthday.year
+    
+            # اگر ماه و روز تولد امسال هنوز نرسیده، یک سال کم کن.
+            if (today.month, today.day) < (birthday.month, birthday.day):
+                years -= 1
+            return years
+    
+class Address(models.Model):
+    """
+   : مدل آدرس مشتری.
+    هر مشتری دقیقاً یک آدرس دارد و هر آدرس به یک مشتری تعلق دارد؛ به همین دلیل
+    رابطه به‌صورت OneToOne تعریف شده است. با قرار دادن primary_key=True روی این
+    فیلد، ستون customer_id هم‌زمان کلید اصلی جدول Address می‌شود و ستون id
+    جداگانه‌ای ساخته نمی‌شود (الگوی رایج برای جداسازی اطلاعات آدرس از Customer).
+    """
+    # کلید خارجی یک‌به‌یک به مشتری؛ هم‌زمان کلید اصلی این جدول است.
+    # on_delete=CASCADE یعنی با حذف مشتری، آدرس او هم حذف می‌شود.
+    # related_name="address" امکان دسترسی customer.address را فراهم می‌کند.
+    cstmr_adrs = models.OneToOneField(
+        Customer, verbose_name=_("Customer's Address"), on_delete=models.CASCADE,
+        primary_key=True, related_name="cstmr_adrs_rel"
+    )
+    province = models.CharField(verbose_name=_("Province"), max_length=50)
+    city = models.CharField(verbose_name=_("City"), max_length=50)
+    street = models.CharField(verbose_name=_("Street"), max_length=150)
+    adrs_detail = models.CharField(verbose_name=_("Address Detail"), max_length=250)
+    
+    class Meta:
+        verbose_name = _("Address")
+        verbose_name_plural = _("Addresses")
 
-        # اگر ماه و روز تولد امسال هنوز نرسیده، یک سال کم کن.
-        if (today.month, today.day) < (birthday.month, birthday.day):
-            years -= 1
-        return years
+    def __str__(self):
+        return f"{self.province}, {self.city}, {self.street}"
+    
     
 class Order(models.Model):
     """مدل سفارش و وضعیت پرداخت آن."""
