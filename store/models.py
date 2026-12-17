@@ -26,15 +26,20 @@ class Category(models.Model):
     # این فیلد برای قرار دادن یک محصول برجسته و تاپ از هر دسته ای میباشد
     top_prdct = models.ForeignKey("Product", verbose_name=_("Category's Top-Product"), 
     # حتما رشته تعریف شود "Product" چون کلاس کتگوری بالاتر از کلاس پروداکت هست پس درینجا باید  Circular Dependancy برای جلوگیری از ارورر
-        on_delete=models.SET_NULL, null=True
-    ) 
+        on_delete=models.SET_NULL, null=True, related_name='+') 
+    """
+    این داک‌استرینگ مفهوم related_name='+' را در ارتباط با جلوگیری از
+    تداخل نام رابطهٔ معکوس (query name clash) توضیح می‌دهد:
+    رابطهٔ معکوس این فیلد روی مدل Product ایجاد نمی‌شود؛ بنابراین نام دسترسی
+    معکوس و query nameای برای این رابطه ثبت نمی‌شود که با نام رابطه‌های
+    معکوس دیگر تداخل پیدا کند.
+    """
 
     # کلید خارجی خودارجاع: هر دسته‌بندی می‌تواند زیرمجموعه‌ی یک دسته‌بندی دیگر باشد.
     # null/blank=True لازم است تا بتوان دسته‌بندی ریشه (بدون والد) ساخت.
     # on_delete=PROTECT مانع حذف تصادفی دسته‌ای می‌شود که زیردسته یا محصول دارد.
     parent = models.ForeignKey("self", verbose_name=_("Parent category"),
-        on_delete=models.PROTECT, null=True, blank=True, 
-        # related_name="children",
+        on_delete=models.PROTECT, null=True, blank=True, related_name="children",
     )
 
     # ثبت زمان و تاریخ لحظه‌ی ایجاد (افزودن) رکورد به دیتابیس.
@@ -62,7 +67,6 @@ class Discount(models.Model):
 class Product(models.Model):
     """
     مدل محصول فروشگاه.
-
     هر محصول می‌تواند به چندین دسته‌بندی تعلق داشته باشد و هر دسته‌بندی
     می‌تواند شامل چندین محصول باشد (رابطه چندبه‌چند).
     """
@@ -90,9 +94,8 @@ class Product(models.Model):
 
     # رابطه چندبه‌چند فقط یک‌طرفه تعریف می‌شود تا جدول واسط تکراری ساخته نشود.
     # سمت معکوس روی Category با related_name="ctgry_rel_prdcts" قابل دسترسی است.
-    categories = models.ManyToManyField(
-        Category, verbose_name=_("Categories"),blank=True,
-        # ,related_name="ctgry_rel_prdcts"
+    category = models.ManyToManyField(
+        Category, verbose_name=_("Categories"),blank=True ,related_name="ctgry_rel_prdcts"
         )
     
     prdct_prc_dscnt = models.ManyToManyField(Discount,
@@ -146,8 +149,7 @@ class Address(models.Model):
     # related_name="address" امکان دسترسی customer.address را فراهم می‌کند.
     cstmr_adrs = models.OneToOneField(
         Customer, verbose_name=_("Customer's Address"), on_delete=models.CASCADE,
-        primary_key=True,
-        # related_name="cstmr_adrs_rel"
+        primary_key=True, related_name="cstmr_rel_1adrs"
     )
     province = models.CharField(verbose_name=_("Province"), max_length=50)
     city = models.CharField(verbose_name=_("City"), max_length=50)
@@ -183,8 +185,8 @@ class Comment(models.Model):
     Product است که نشان‌دهندهٔ محصولی
     است که نظر مشتری دربارهٔ آن ثبت شده است.
     """
-    prdct_cmmnt = models.ForeignKey("Product", verbose_name=_("Product's Comment"),
-                                    on_delete=models.CASCADE)
+    prdct_cmmnt = models.ForeignKey("Product", verbose_name=_("Product's Comments"),
+         on_delete=models.CASCADE , related_name="prdct_rel_cmmnts" )
     '''اگر این فیلد را داخل مدل Comment تعریف کنی، رابطه این‌طور خوانده می‌شود:
 
 از سمت نظر به محصول: هر نظر به یک محصول تعلق دارد.
@@ -204,7 +206,7 @@ class Comment(models.Model):
                 choices=WaitingStatus.choices,default= WaitingStatus.PENDING)
     
     score = models.PositiveSmallIntegerField(verbose_name=_("Score"),
-                choices=Score.choices, default=Score.FIVE, max_length=1)
+                choices=Score.choices, default=Score.FIVE)
     
     class Meta:
         """ این کلاس متا میباشد"""
@@ -216,12 +218,12 @@ class Comment(models.Model):
 class Order(models.Model):
     """مدل سفارش و وضعیت پرداخت آن."""
     """ این فیلد یک کلید خارجی به مدل Customer است که نشان‌دهندهٔ مشتری‌ای است که سفارش را ثبت کرده است. """
-    ordr_cstmr = models.ForeignKey("Customer", verbose_name=_("Customer's Order"), on_delete=models.PROTECT) # Cutomer's order
+    ordr_cstmr = models.ForeignKey("Customer", verbose_name=_("Customer's Orders"), on_delete=models.PROTECT,
+            related_name="cstmr_rel_ordrs") # Cutomer's order
     
      # اطلاعات گیرنده و نشانی ثبت‌شده برای همین سفارش.
     ordr_cstmr_adrs = models.ForeignKey(Address, verbose_name=_("Customer's Address"),
-            on_delete=models.CASCADE
-            # related_name=""
+            on_delete=models.CASCADE, related_name="cstmr_adrs_rel_ordrs"
             )
     # توضیحات اختیاریِ همراه سفارش.
     order_notes = models.TextField(blank=True,  verbose_name = _('Order Notes'))
@@ -247,13 +249,11 @@ class OrderItem(models.Model):
     
     # سفارشی که این ردیف به آن تعلق دارد.
     itms_ordr = models.ForeignKey(Order, verbose_name = _("Order's Items"),
-            on_delete=models.PROTECT,
-            # related_name=""
+            on_delete=models.PROTECT, related_name="ordr_rel_ordritms"
             )
     # محصول انتخاب‌شده در این ردیف سفارش.
     ordr_prdct = models.ForeignKey(Product, verbose_name=_("Order's Product"),
-            on_delete=models.PROTECT, 
-            # related_name=""
+            on_delete=models.PROTECT, related_name="prdct_rel_ordritms"
     )
       # تعداد محصول در این ردیف باید دست‌کم یک عدد باشد.
     ordr_prdct_qntt = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1)],
@@ -284,8 +284,7 @@ class OrderItem(models.Model):
 class Cart(models.Model):
     """مدل سبد خرید مشتری."""
     cstmr_cart = models.OneToOneField(Customer, verbose_name=_("Customer's Cart"),
-            on_delete=models.CASCADE,
-            primary_key=True,
+            on_delete=models.CASCADE, primary_key=True, related_name="cstmr_rel_1cart"
         )    
     created_at = models.DateTimeField(verbose_name=_("Created Date"), auto_now_add=True)
     updated_at = models.DateTimeField(verbose_name=_("Modified Date"), auto_now=True)
@@ -294,14 +293,13 @@ class CartItem(models.Model):
     """یک ردیف سبد خرید را که شامل ( محصول، تعداد و قیمت ثبت‌ شده) است در خود نگه می‌دارد."""
     
     # سبد خریدی که این ردیف به آن تعلق دارد.
-    itms_cart = models.ForeignKey(Cart, verbose_name = _("Cart's Items"),
-            on_delete=models.CASCADE,
+    itms_cart = models.ForeignKey(Cart, verbose_name = _("Cart's crtItems"),
+            on_delete=models.CASCADE, related_name="cart_rel_crtitms"
     )
     # محصول انتخاب‌شده در این ردیف سبد خرید.
-    cart_prdct = models.ForeignKey(Product, verbose_name=_("Cart's Product"),
-            on_delete=models.CASCADE, 
-        
-    )
+    cartitms_prdct = models.ForeignKey(Product, verbose_name=_("Cart's Product"),
+            on_delete=models.CASCADE, related_name="prdct_rel_crtitms"
+            )
       # تعداد محصول در این ردیف باید دست‌کم یک عدد باشد.
     cart_prdct_qntt = models.PositiveSmallIntegerField(default=1, validators=[MinValueValidator(1)],
         verbose_name = _("Product's Quantity of Cart's Items")
@@ -318,7 +316,7 @@ class CartItem(models.Model):
         verbose_name = _("Cart Item")
         verbose_name_plural = _("Cart Items")
         ordering = ["-cart_prdct_created_at"] # مرتب سازی برحسب تاریخ ثبت سفارش محصولات
-        unique_together = [["itms_cart", "cart_prdct"]] # هر محصول فقط یک‌بار در یک سبد خرید می‌تواند ظاهر شود.
+        unique_together = [["itms_cart", "cartitms_prdct"]] # هر محصول فقط یک‌بار در یک سبد خرید می‌تواند ظاهر شود.
     
     def __str__(self):
         """خلاصهٔ خوانای ردیف سبد خرید را برمی‌گرداند."""
