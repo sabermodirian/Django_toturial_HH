@@ -17,7 +17,7 @@ class Category(models.Model):
     رابطه چندبه‌چند با محصولات فقط از سمت Product تعریف شده و از این‌جا
     با related_name="products" قابل دسترسی است.
     """
-    name = models.CharField(verbose_name=_("Name"), max_length=200,)
+    title = models.CharField(verbose_name=_("Title"), max_length=200,)
 
     # فقط حروف، اعداد، «_» و «-» مجاز است؛ به‌صورت یک اسلاگ یکتا در URL قرار می‌گیرد.
     slug = models.SlugField(verbose_name=_("Slug"), max_length=200, unique=True,)
@@ -53,7 +53,7 @@ class Category(models.Model):
     class Meta:
         verbose_name = _("Category")
         verbose_name_plural = _("Categories")
-        ordering = ["name"]
+        ordering = ["title"]
 
     def __str__(self):
         return self.name
@@ -156,6 +156,7 @@ class Address(models.Model):
     adrs_detail = models.CharField(verbose_name=_("Address Detail"), max_length=250)
     
     class Meta:
+        db_table = "customer_address" # نام جدول در دیتابیس به شکل دستی و دلخواه
         verbose_name = _("Address")
         verbose_name_plural = _("Addresses")
 
