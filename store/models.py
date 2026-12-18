@@ -95,7 +95,7 @@ class Product(models.Model):
     # رابطه چندبه‌چند فقط یک‌طرفه تعریف می‌شود تا جدول واسط تکراری ساخته نشود.
     # سمت معکوس روی Category با related_name="ctgry_rel_prdcts" قابل دسترسی است.
     category = models.ManyToManyField(
-        Category, verbose_name=_("Categories"),blank=True ,related_name="ctgry_rel_prdcts"
+        Category, verbose_name=_("Category's Products"),blank=True ,related_name="ctgry_rel_prdcts"
         )
     
     prdct_prc_dscnt = models.ManyToManyField(Discount,
@@ -117,7 +117,6 @@ class Customer(models.Model):
     l_name = models.CharField(verbose_name=_("Last Name"), max_length= 30)
     email = models.EmailField(verbose_name=_("Email"), max_length=250)
     phonenumber = PhoneNumberField(verbose_name=_("Phone Number"), region="IR",) # با استفاده از پکیج  "django-phonenumber-field[phonenumbers]"
-    
     birthday_at = models.DateField(verbose_name=_("Birth Date"),null=True )
     """فیلد کاربر که تاریخ تولد را ذخیره می‌کند."""
     
@@ -149,7 +148,7 @@ class Address(models.Model):
     # related_name="address" امکان دسترسی customer.address را فراهم می‌کند.
     cstmr_adrs = models.OneToOneField(
         Customer, verbose_name=_("Customer's Address"), on_delete=models.CASCADE,
-        primary_key=True, related_name="cstmr_rel_1adrs"
+        primary_key=True, related_name="cstmr_rel_1o1_adrs"
     )
     province = models.CharField(verbose_name=_("Province"), max_length=50)
     city = models.CharField(verbose_name=_("City"), max_length=50)
@@ -185,7 +184,7 @@ class Comment(models.Model):
     Product است که نشان‌دهندهٔ محصولی
     است که نظر مشتری دربارهٔ آن ثبت شده است.
     """
-    prdct_cmmnt = models.ForeignKey("Product", verbose_name=_("Product's Comments"),
+    prdct_cmmnt = models.ForeignKey(Product, verbose_name=_("Product's Comments"),
          on_delete=models.CASCADE , related_name="prdct_rel_cmmnts" )
     '''اگر این فیلد را داخل مدل Comment تعریف کنی، رابطه این‌طور خوانده می‌شود:
 
@@ -218,7 +217,7 @@ class Comment(models.Model):
 class Order(models.Model):
     """مدل سفارش و وضعیت پرداخت آن."""
     """ این فیلد یک کلید خارجی به مدل Customer است که نشان‌دهندهٔ مشتری‌ای است که سفارش را ثبت کرده است. """
-    ordr_cstmr = models.ForeignKey("Customer", verbose_name=_("Customer's Orders"), on_delete=models.PROTECT,
+    ordr_cstmr = models.ForeignKey(Customer, verbose_name=_("Customer's Orders"), on_delete=models.PROTECT,
             related_name="cstmr_rel_ordrs") # Cutomer's order
     
      # اطلاعات گیرنده و نشانی ثبت‌شده برای همین سفارش.
