@@ -24,7 +24,7 @@ class Category(models.Model):
     description = models.TextField(verbose_name=_("Description"), blank=True,)
     
     # این فیلد برای قرار دادن یک محصول برجسته و تاپ از هر دسته ای میباشد
-    top10_prdct = models.ForeignKey("Product", verbose_name=_("Category's Top-Product"), 
+    top_prdct = models.ForeignKey("Product", verbose_name=_("Category's Top-Product"), 
     # حتما رشته تعریف شود "Product" چون کلاس کتگوری بالاتر از کلاس پروداکت هست پس درینجا باید  Circular Dependancy برای جلوگیری از ارورر
         on_delete=models.SET_NULL, null=True, related_name='+') 
     """
