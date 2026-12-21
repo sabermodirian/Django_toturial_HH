@@ -9,6 +9,8 @@ django-debug-toolbar = "*"
 django-phonenumber-field = {extras = ["phonenumbers"], version = "*"}
 oracledb = "*"
 mysqlclient = "*"
+faker = "*"
+factory-boy = "*"
 
 [dev-packages]
 

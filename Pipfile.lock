@@ -1,7 +1,7 @@
 {
     "_meta": {
         "hash": {
-            "sha256": "ab9906dc81a173e7838f6c6b6d5a0a4018e8f5401182c7e83f097c3f9b3db505"
+            "sha256": "c5bb872f915a7ebae7d29cc92c29612d203356a080dfc8428f0dcee7a09e7444"
         },
         "pipfile-spec": 6,
         "requires": {
@@ -226,6 +226,24 @@
             ],
             "markers": "python_version >= '3.11'",
             "version": "==9.0.0"
+        },
+        "factory-boy": {
+            "hashes": [
+                "sha256:1c39e3289f7e667c4285433f305f8d506efc2fe9c73aaea4151ebd5cdea394fc",
+                "sha256:866862d226128dfac7f2b4160287e899daf54f2612778327dd03d0e2cb1e3d03"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.8'",
+            "version": "==3.3.3"
+        },
+        "faker": {
+            "hashes": [
+                "sha256:0e801b48607cb527c5b8758fb69f07fd5e627ac022e86882fbfb97e7db4273dc",
+                "sha256:f3eccb1df45a24323b374a7a4c9a3bf2ed3cac6d22b82651a6e0f312cf662c73"
+            ],
+            "index": "pypi",
+            "markers": "python_version >= '3.10'",
+            "version": "==40.83.0"
         },
         "mysqlclient": {
             "hashes": [

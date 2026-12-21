@@ -94,7 +94,7 @@ DATABASES = {
         
         "USER":"root",
         "PASSWORD":"MYpassword",
-        "HOST": "127.0.0.1", # "host":"localhost",
+        "HOST": "127.0.0.1", # "HOST":"localhost",
         "PORT": "3306",
     }
 }
