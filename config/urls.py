@@ -22,7 +22,6 @@ from debug_toolbar.toolbar import debug_toolbar_urls
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("store/", include('store.urls')),
-    # path("foods/", include('foods.urls')),   deleted
-    # path("drinks/", include('drinks.urls')),  deleted
+    
 
 ] + debug_toolbar_urls()
