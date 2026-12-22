@@ -23,13 +23,22 @@ def show_data(request):
     # print(type(q))
     # print(list(q))
     print(len(q))
-    q2=Product.objects.get(id=5)
+    prdct=Product.objects.get(id=5) # چون یک کوئری تک عنصری برمیگرداند و دیگر قابل تجزیه ی بیشتر نیست استثنائا کوئریست نمیباشد
     # print(len(q2))
     # print(q2.count())
-    print(q2, q2.id)
-    print(q2.name)
-    print(q2.price)
-    print(q2.description)
+    print(prdct, prdct.id)
+    print(prdct.name)
+    print(prdct.price)
+    print(prdct.description)
+    
+    queryset=Product.objects.filter(id=5) # فیلتر کردن در کوئری[جنسش است queryset همچنان  باوجود اینکه تکعنصری هستش]
+    # prdct_s = queryset[0] # [جنسش دیگه تک عنصری شد]
+    prdct_s = queryset.first() # [جنسش دیگه تک عنصری شد] معادل خط بالا ولی بهتر و زیباتر
+    print(queryset.exists()) # اگه در نتیجه ی کوئریست ردیفی موجود باشد یا نباشد ،True/False
+    print(prdct_s, prdct_s.id)
+    print(prdct_s.name)
+    print(prdct_s.price)
+    print(prdct_s.description)
 
     return render(request, "hello.html", context={
         
