@@ -10,7 +10,7 @@ def show_data(request):
         queryset :ClassName.objects.all() , کوئریستها از جنس لیست نیستند
         Product.objects.all()
     """
-    q=Product.objects.all() # objects is a manager:  manager:  یک واسط یا پلی(orm) بین ما و دیتابیس است
+    # q=Product.objects.all() # objects is a manager:  manager:  یک واسط یا پلی(orm) بین ما و دیتابیس است
     # Queries are lazy : کوءری ها لیزی(تنبل) هستند یعنی تا جایی که بتوانند اجرا نمیشوند
     
     # print(q[0])  # hit: مگر اینکه دیگر مطمئن شوند که به نتیجه درخواست نیازست تا اجرا شوند 
@@ -22,24 +22,29 @@ def show_data(request):
     '''
     # print(type(q))
     # print(list(q))
-    print(len(q))
-    prdct=Product.objects.get(id=5) # چون یک کوئری تک عنصری برمیگرداند و دیگر قابل تجزیه ی بیشتر نیست استثنائا کوئریست نمیباشد
+    # print(len(q))
+    # prdct=Product.objects.get(id=5) # چون یک کوئری تک عنصری برمیگرداند و دیگر قابل تجزیه ی بیشتر نیست استثنائا کوئریست نمیباشد
     # print(len(q2))
     # print(q2.count())
-    print(prdct, prdct.id)
-    print(prdct.name)
-    print(prdct.price)
-    print(prdct.description)
+    # print(prdct, prdct.id)
+    # print(prdct.name)
+    # print(prdct.price)
+    # print(prdct.description)
     
-    queryset=Product.objects.filter(id=5) # فیلتر کردن در کوئری[جنسش است queryset همچنان  باوجود اینکه تکعنصری هستش]
     # prdct_s = queryset[0] # [جنسش دیگه تک عنصری شد]
-    prdct_s = queryset.first() # [جنسش دیگه تک عنصری شد] معادل خط بالا ولی بهتر و زیباتر
-    print(queryset.exists()) # اگه در نتیجه ی کوئریست ردیفی موجود باشد یا نباشد ،True/False
-    print(prdct_s, prdct_s.id)
-    print(prdct_s.name)
-    print(prdct_s.price)
-    print(prdct_s.description)
-
-    return render(request, "hello.html", context={
+    # prdct_s = queryset.first() # [جنسش دیگه تک عنصری شد] معادل خط بالا ولی بهتر و زیباتر
+    # print(queryset.exists()) # اگه در نتیجه ی کوئریست ردیفی موجود باشد یا نباشد ،True/False
+    # print(prdct_s, prdct_s.id)
+    # print(prdct_s.name)
+    # print(prdct_s.price)
+    # print(prdct_s.description)
+    
+    # queryset = Product.objects.filter(inventory=1)
+    queryset = Product.objects.filter(inventory__lt = 5) # lookup: lower than or less than or <
+    # queryset =  Product.objects.filter(inventory__gt = 5) # lookup: # greater than or >
+    # queryset =  Product.objects.filter(inventory__gte = 5 # lookup:) # greater than or equal >=
+    # queryset =  Product.objects.filter(inventory__lte = 5) # lookup: # less than or equal <=
+       
+    return render(request, "hello.html", context={ 'products':list(queryset)
         
-    })
+    })   

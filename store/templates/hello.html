@@ -8,13 +8,25 @@
 <body>
 
    <h1>Hello </h1>
-    <ul>
+   <h1>محصولات</h1>
+{% for p in products %}
+  <div>
+    <p>------</p>
+   <p>id:  {{ p.name }} — </p>
+   <p>price:  {{ p.price }} — </p>
+  <p> موجودی:  {{ p.inventory }}</p>
+</div>
+{% empty %}
+  <p>محصولی یافت نشد.</p>
+{% endfor %}
+
+    {% comment %} <ul>
         <h3> 
             <li>{{lname}}</li>
             <li>{{fname}}</li>
             <li>{{agem}}</li>
             <li>{{a}}</li>
         </h3>
-    </ul> 
+    </ul>  {% endcomment %}
 </body>
 </html>
