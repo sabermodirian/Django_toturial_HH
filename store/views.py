@@ -162,6 +162,8 @@ def show_data(request):
     # slice یا order_by متفاوت ندارند، این کار مجاز است
     # distinct() هم می‌گذاریم تا محصولات مشترک دو بار نیایند
     qs_all = (qs5 | qs6).distinct()
+    
+    qs7 = Product.objects.filter(category__title__icontains='he') # lookup: دسته بندی محصولات --> نام دسته --> دسته هایی که نامشان شامل اچ ای باشه رو برام بیار
 
     # ── ۷) بسته‌بندی داده‌ها برای قالب ──
     # نام کلیدها انگلیسی و بدون آپاستروف است تا در قالب قابل استفاده باشد
@@ -172,6 +174,7 @@ def show_data(request):
         'products_by_cat': qs5,          # محصولات دسته بر اساس آیدی
         'products_by_cat_name': qs6,     # محصولات دسته بر اساس نام
         'products_all': qs_all,          # هر دو با هم، برای یک حلقه واحد
+        'prdct_ctgry_ttl_he': qs7        # محصولات دسته بر اساس نامهای شامل he 
     }
 
     # ── ۸) رندر قالب ──
