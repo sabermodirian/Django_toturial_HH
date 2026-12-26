@@ -1,7 +1,7 @@
 from django.http import HttpResponse
 from django.shortcuts import render
 
-from . models import Product
+from . models import Product , Customer
 
 # Create your views here.
 
@@ -55,5 +55,9 @@ def show_data(request):
     
     qs3 = Product.objects.filter(inventory__in=[1, 99,47]) # lookup: برای کوئریهایی که شامل اعداد خاصی میشوند
 #inventory__in=[1, 99,47]: یعنی  کوئری ای که عدد اینونتوریش شامل هریک ازین اعداد درون مجموعه باشه
-    return render(request, "hello.html", context={ 'products':list(qs3) 
+
+    qs4 = Customer.objects.filter(birthday_at__isnull=False) ## lookup: برای کوئریهایی که شامل (پوچی باشد یا نباشد(Nullable)) میشوند
+    
+    return render(request, "hello.html", context={ 'products':list(qs3) ,
+    'customer': list(qs4)
     })   

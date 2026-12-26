@@ -126,12 +126,13 @@ class Customer(models.Model):
         سن با هر بار دسترسی به `Customer.age` محاسبه می‌شود.
         """
         # تاریخ امروز را بر اساس منطقهٔ زمانی فعال جنگو بگیر.
+        if not self.birthday_at:
+            return None
         today = timezone.localdate()
-        birthday = self.birthday_at
-        years = today.year - birthday.year
+        years = today.year - self.birthday_at.year
 
         # اگر ماه و روز تولد امسال هنوز نرسیده، یک سال کم کن.
-        if (today.month, today.day) < (birthday.month, birthday.day):
+        if (today.month, today.day) < (self.birthday_at.month, self.birthday_at.day):
             years -= 1
         return years
     

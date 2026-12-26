@@ -6,27 +6,42 @@
     <title>Document</title>
 </head>
 <body>
+<span>
 
-   <h1>Hello </h1>
-   <h1>محصولات</h1>
-{% for p in products %}
+    <h1>Hello </h1>
+    <h1>محصولات</h1>
+    {% for p in products %}
   <div>
     <p>------</p>
-   <p>id:  {{ p.name }} — </p>
+   <p>id:  {{ p.id }} — </p>
+    <p>name:  {{ p.name }} — </p>
    <p>price:  {{ p.price }} — </p>
   <p> موجودی:  {{ p.inventory }}</p>
 </div>
 {% empty %}
-  <p>محصولی یافت نشد.</p>
+<p>محصولی یافت نشد.</p>
+{% endfor %}
+</span>
+
+<span>
+    <h1>Hello </h1>
+    <h1>مشتریان ت</h1>
+    {% for c in customer %}
+    <p>------</p>
+
+    <ul>
+      
+            <li>نام و فامیلی :<h3>{{c.l_name}} {{c.f_name}}</h3></li>
+           
+            <li>سن:<h3><li>{{ c.age|default_if_none:"—none-" }}</li>
+            <li>سال تولد :<h3>{{c.birthday_at}}</h3></li>
+      
+</ul>  
+{% empty %}
+  <p>مشتری ای یافت نشد.</p>
 {% endfor %}
 
-    {% comment %} <ul>
-        <h3> 
-            <li>{{lname}}</li>
-            <li>{{fname}}</li>
-            <li>{{agem}}</li>
-            <li>{{a}}</li>
-        </h3>
-    </ul>  {% endcomment %}
+</span>
+
 </body>
 </html>
