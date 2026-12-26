@@ -44,7 +44,14 @@ def show_data(request):
     # queryset =  Product.objects.filter(inventory__gt = 5) # lookup: # greater than or >
     # queryset =  Product.objects.filter(inventory__gte = 5 # lookup:) # greater than or equal >=
     # queryset =  Product.objects.filter(inventory__lte = 5) # lookup: # less than or equal <=
-       
-    return render(request, "hello.html", context={ 'products':list(queryset)
-        
+    
+    qs = Product.objects.filter(name__contains='Site') # lookup: برای کوئریهایی که شامل محتوا خصی میشوند
+    # لیست محصولاتی که نامشان شامل کلمه ی Site باشد
+   # ضمنا به حروف کوچ و بزرگ هم حساس است name__contains:case-sensitive میباشد
+   
+    qs2 = Product.objects.filter(name__icontains='site') # lookup: برای کوئریهایی که شامل محتوا خصی میشوند
+# ضمنا به حروف کوچک و بزرگ هم حساس نیست name__icontains:
+# میباشد case-sensitive  قرار بگیره دیگه __icontains عبارت  __contains ن اگر بجای 
+   
+    return render(request, "hello.html", context={ 'products':list(qs2) 
     })   
