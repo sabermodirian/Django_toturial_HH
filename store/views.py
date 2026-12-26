@@ -45,13 +45,15 @@ def show_data(request):
     # queryset =  Product.objects.filter(inventory__gte = 5 # lookup:) # greater than or equal >=
     # queryset =  Product.objects.filter(inventory__lte = 5) # lookup: # less than or equal <=
     
-    qs = Product.objects.filter(name__contains='Site') # lookup: برای کوئریهایی که شامل محتوا خصی میشوند
+    qs = Product.objects.filter(name__contains='Site') # lookup: برای کوئریهایی که شامل محتوا خاصی میشوند
     # لیست محصولاتی که نامشان شامل کلمه ی Site باشد
    # ضمنا به حروف کوچ و بزرگ هم حساس است name__contains:case-sensitive میباشد
    
-    qs2 = Product.objects.filter(name__icontains='site') # lookup: برای کوئریهایی که شامل محتوا خصی میشوند
+    qs2 = Product.objects.filter(name__icontains='site') # lookup: برای کوئریهایی که شامل محتوا خاصی میشوند
 # ضمنا به حروف کوچک و بزرگ هم حساس نیست name__icontains:
 # میباشد case-sensitive  قرار بگیره دیگه __icontains عبارت  __contains ن اگر بجای 
-   
-    return render(request, "hello.html", context={ 'products':list(qs2) 
+    
+    qs3 = Product.objects.filter(inventory__in=[1, 99,47]) # lookup: برای کوئریهایی که شامل اعداد خاصی میشوند
+#inventory__in=[1, 99,47]: یعنی  کوئری ای که عدد اینونتوریش شامل هریک ازین اعداد درون مجموعه باشه
+    return render(request, "hello.html", context={ 'products':list(qs3) 
     })   
