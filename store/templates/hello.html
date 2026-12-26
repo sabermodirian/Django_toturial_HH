@@ -1,47 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fa">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>محصولات</title>
 </head>
 <body>
-<span>
 
-    <h1>Hello </h1>
-    <h1>محصولات</h1>
+    <h1>Hello</h1>
+
+    {# ── بخش اول: محصولات با فیلتر موجودی ── #}
+    <h2>محصولات با موجودی ۱ یا ۴۷ یا ۹۹</h2>
     {% for p in products %}
-  <div>
-    <p>------</p>
-   <p>id:  {{ p.id }} — </p>
-    <p>name:  {{ p.name }} — </p>
-   <p>price:  {{ p.price }} — </p>
-  <p> موجودی:  {{ p.inventory }}</p>
-</div>
-{% empty %}
-<p>محصولی یافت نشد.</p>
-{% endfor %}
-</span>
+        <div>
+            <p>__------_____-----------___________----------________</p>
+            <p>شناسه: {{ p.id }}</p>
+            <p>نام: {{ p.name }}</p>
+            <p>قیمت: {{ p.price }}</p>
+            <p>موجودی: {{ p.inventory }}</p>
+        </div>
+    {% empty %}
+        {# اگر QuerySet خالی باشد این بلوک اجرا می‌شود #}
+        <p>محصولی یافت نشد.</p>
+    {% endfor %}
 
-<span>
-    <h1>Hello </h1>
-    <h1>مشتریان ت</h1>
+    {# ── بخش دوم: هر دو دسته در یک حلقه واحد ── #}
+    {# به‌جای تکرار قالب، از products_all استفاده می‌کنیم #}
+    <h2>محصولات دسته با شناسه {{ cat_id }} و دسته «Kind want garden expect.»</h2>
+    {% for p in products_all %}
+        <div>
+            <p>__********8_____**************___________**************88________</p>
+            <p>شناسه: {{ p.id }}</p>
+            <p>نام: {{ p.name }}</p>
+            <p>قیمت: {{ p.price }}</p>
+            <p>موجودی: {{ p.inventory }}</p>
+        </div>
+    {% empty %}
+        <p>محصولی در این دسته‌ها یافت نشد.</p>
+    {% endfor %}
+
+    {# ── بخش سوم: مشتری‌ها ── #}
+    <h2>مشتری‌ها</h2>
     {% for c in customer %}
-    <p>------</p>
-
-    <ul>
-      
-            <li>نام و فامیلی :<h3>{{c.l_name}} {{c.f_name}}</h3></li>
-           
-            <li>سن:<h3><li>{{ c.age|default_if_none:"—none-" }}</li>
-            <li>سال تولد :<h3>{{c.birthday_at}}</h3></li>
-      
-</ul>  
-{% empty %}
-  <p>مشتری ای یافت نشد.</p>
-{% endfor %}
-
-</span>
+    <p>========------++++++++-----------==========----------+++++++++++++</p>
+        <ul>
+            <li>نام: {{ c.f_name }}</li>
+            <li>نام خانوادگی: {{ c.l_name }}</li>
+            <li>سن: {{ c.age|default_if_none:"—none--age" }}</li>
+            <li>تاریخ تولد: {{ c.birthday_at }}</li>
+        </ul>
+    {% empty %}
+        <p>مشتری‌ای یافت نشد.</p>
+    {% endfor %}
 
 </body>
 </html>
