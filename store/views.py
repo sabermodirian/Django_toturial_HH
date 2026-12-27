@@ -165,8 +165,10 @@ def show_data(request):
     
     qs7 = Product.objects.filter(category__title__icontains='he') # lookup: دسته بندی محصولات --> نام دسته --> دسته هایی که نامشان شامل اچ ای باشه رو برام بیار
 
+    qs8 = Product.objects.filter(created_at__year=2022)
+    
     # ── ۷) بسته‌بندی داده‌ها برای قالب ──
-    # نام کلیدها انگلیسی و بدون آپاستروف است تا در قالب قابل استفاده باشد
+    # نام کلیدها  باید بدون آپاستروف باشند تا در قالب قابل استفاده گردد
     context = {
         'products': qs3,                 # محصولات با فیلتر موجودی
         'customer': qs4,                 # مشتری‌های دارای تاریخ تولد
@@ -174,7 +176,8 @@ def show_data(request):
         'products_by_cat': qs5,          # محصولات دسته بر اساس آیدی
         'products_by_cat_name': qs6,     # محصولات دسته بر اساس نام
         'products_all': qs_all,          # هر دو با هم، برای یک حلقه واحد
-        'prdct_ctgry_ttl_he': qs7        # محصولات دسته بر اساس نامهای شامل he 
+        'prdct_ctgry_ttl_he': qs7,        # محصولات دسته بر اساس نامهای شامل he 
+        'created_at_year' : qs8,
     }
 
     # ── ۸) رندر قالب ──
