@@ -165,8 +165,13 @@ def show_data(request):
     
     qs7 = Product.objects.filter(category__title__icontains='he') # lookup: دسته بندی محصولات --> نام دسته --> دسته هایی که نامشان شامل اچ ای باشه رو برام بیار
 
-    qs8 = Product.objects.filter(created_at__year=2022)
+    qs8 = Product.objects.filter(created_at__year=2022) # lookup:>محصولات که درین سال تولید شده  باشن
     
+    qs9 = Product.objects.filter(name__icontains='site').filter(
+        created_at__year=2022).filter(inventory__in=(57,72))
+    # chaining lookup :زنجیره ای:>محصولات که درین سال تولید شده  باشن و نامشون شامل عبارت سایت باشه و موجودیشون هم درین سه تا عدد موحود باشه
+    # qs9 = Product.objects.filter(name__icontains='site' ,created_at__year=2024, inventory__in=(21,56,99))
+ 
     # ── ۷) بسته‌بندی داده‌ها برای قالب ──
     # نام کلیدها  باید بدون آپاستروف باشند تا در قالب قابل استفاده گردد
     context = {
@@ -177,7 +182,8 @@ def show_data(request):
         'products_by_cat_name': qs6,     # محصولات دسته بر اساس نام
         'products_all': qs_all,          # هر دو با هم، برای یک حلقه واحد
         'prdct_ctgry_ttl_he': qs7,        # محصولات دسته بر اساس نامهای شامل he 
-        'created_at_year' : qs8,
+        'created_at_year' : qs8,        # درین سال تولید شده
+        'chaining_lookup' : qs9,
     }
 
     # ── ۸) رندر قالب ──
