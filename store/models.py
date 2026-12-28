@@ -56,7 +56,8 @@ class Category(models.Model):
         ordering = ["title"]
 
     def __str__(self):
-        return self.name
+       return self.title
+
 
 class Discount(models.Model):
     """ برای قیمت محصولات جهت تخفیف"""
@@ -320,7 +321,9 @@ class CartItem(models.Model):
         unique_together = [["itms_cart", "cartitms_prdct"]] # هر محصول فقط یک‌بار در یک سبد خرید می‌تواند ظاهر شود.
     
     def __str__(self):
-        """خلاصهٔ خوانای ردیف سبد خرید را برمی‌گرداند."""
-        
-        return f'CartItem with ID: {self.id}: for Product {self.cart_prdct} X {self.cart_prdct_qntt} \
-            	with Price : {self.cart_prdct_prce}'
+     """خلاصهٔ خوانای ردیف سبد خرید را برمی‌گرداند."""
+     return (
+            f"CartItem with ID: {self.id}: "
+            f"for Product {self.cartitms_prdct} X {self.cart_prdct_qntt} "
+            f"with Price : {self.cart_prdct_prce}"
+        )
